@@ -85,3 +85,10 @@ flowchart LR
 ```
 
 Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
+ 
+## Estructura de Funcionalidades (Screaming Architecture)
+
+- `src/attendance/`: Modelo, consultas SQL y rutas para el registro de entradas y salidas por QR.
+- `src/employees/`: Modelo y gestión de empleados y departamentos.
+- `src/shifts/`: Modelo y gestión de turnos y horarios asignados.
+- `src/shared/`: Utilidades y configuración compartida sin dependencias hacia las funcionalidades.
