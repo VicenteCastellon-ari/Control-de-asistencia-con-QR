@@ -140,3 +140,57 @@ Riesgo: Permisos de cámara bloqueados en navegadores móviles si no se usa HTTP
 Riesgo: Escaneos duplicados en pocos segundos (se mitigará con un tiempo de espera mínimo entre registros del mismo QR).
 
 Pregunta abierta: ¿Los tutores podrán registrarse por su cuenta o únicamente serán creados por el Administrador?
+
+## Modelo Entidad-Relación (Sprint 2)
+
+```mermaid
+erDiagram
+    departments ||--o{ employees : tiene
+    employees ||--o{ employee_shifts : asignado_a
+    shifts ||--o{ employee_shifts : incluye
+    employees ||--o{ attendance_records : registra
+    qr_tokens ||--o{ attendance_records : valida
+
+    departments {
+        serial id PK
+        varchar name UK
+        varchar location
+        timestamp created_at
+    }
+    employees {
+        serial id PK
+        varchar code UK
+        varchar full_name
+        varchar email UK
+        int department_id FK
+        boolean active
+        timestamp created_at
+    }
+    shifts {
+        serial id PK
+        varchar name UK
+        time start_time
+        time end_time
+        int tolerance_minutes
+    }
+    employee_shifts {
+        int employee_id PK, FK
+        int shift_id PK, FK
+        date assigned_from PK
+    }
+    qr_tokens {
+        serial id PK
+        varchar token UK
+        varchar point_name
+        boolean active
+        timestamp expires_at
+    }
+    attendance_records {
+        serial id PK
+        int employee_id FK
+        int qr_token_id FK
+        varchar record_type
+        varchar status
+        timestamp recorded_at
+        text notes
+    }
