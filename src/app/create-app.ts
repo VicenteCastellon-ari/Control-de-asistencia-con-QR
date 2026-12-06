@@ -1,10 +1,9 @@
-// Arma la aplicación Express: conecta las rutas de cada funcionalidad del producto.
-// Recibe sus dependencias (el pool de la base de datos) en lugar de crearlas: así las
-// pruebas de integración pueden pasar la base de pruebas.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { createAttendanceRepository } from '../attendance/attendance.repository.ts';
+import { createAttendanceRouter } from '../attendance/attendance.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
 import { createTaskRepository } from '../tasks/task.repository.ts';
@@ -36,14 +35,13 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad. Cuando agregues src/sales, aquí va /api/sales.
   app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
+  app.use('/api/attendance', createAttendanceRouter(createAttendanceRepository(pool)));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ruta no encontrada' });
   });
 
-  // En producción el mismo servidor entrega el frontend ya construido (npm run build).
   if (existsSync(webDist)) {
     app.use(express.static(webDist));
     app.get(/^\/(?!api\/).*/, (_req, res) => {

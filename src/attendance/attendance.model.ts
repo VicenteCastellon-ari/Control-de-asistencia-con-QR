@@ -1,26 +1,24 @@
-export type RecordType = "entrada" | "salida";
-export type AttendanceStatus = "a_tiempo" | "tarde" | "justificado";
+import { z } from 'zod';
+
+export const RecordType = z.enum(['entrada', 'salida']);
+export const AttendanceStatus = z.enum(['a_tiempo', 'tarde', 'justificado']);
+
+export const AttendanceInput = z.object({
+  employeeId: z.number().int().positive(),
+  qrTokenId: z.number().int().positive().nullable().optional(),
+  recordType: RecordType,
+  status: AttendanceStatus,
+  notes: z.string().max(500).default(''),
+});
+
+export type AttendanceInput = z.infer<typeof AttendanceInput>;
 
 export interface AttendanceRecord {
-    id: number;
-    employee_id: number;
-    qr_token_id: number | null;
-    record_type: RecordType;
-    status: AttendanceStatus;
-    recorded_at: string;
-    notes: string;
-}
-
-export interface CreateAttendanceDto {
-    employee_id: number;
-    qr_token_id?: number | null;
-    record_type: RecordType;
-    status: AttendanceStatus;
-    notes?: string;
-}
-
-export interface UpdateAttendanceDto {
-    record_type?: RecordType;
-    status?: AttendanceStatus;
-    notes?: string;
+  id: number;
+  employeeId: number;
+  qrTokenId: number | null;
+  recordType: z.infer<typeof RecordType>;
+  status: z.infer<typeof AttendanceStatus>;
+  recordedAt: string;
+  notes: string;
 }
